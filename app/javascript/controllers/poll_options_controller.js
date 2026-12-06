@@ -2,15 +2,13 @@ import { Controller } from '@hotwired/stimulus'
 
 export default class extends Controller {
   connect () {
-    $(this.element).on('cocoon:after-insert', this.checkToHideOrShowAddLink.bind(this))
-    $(this.element).on('cocoon:after-remove', this.checkToHideOrShowAddLink.bind(this))
+    $(this.element).on('cocoon:after-insert.pollOptions cocoon:after-remove.pollOptions', this.checkToHideOrShowAddLink.bind(this))
 
     this.checkToHideOrShowAddLink()
   }
 
   disconnect () {
-    $(this.element).off('cocoon:after-insert', this.checkToHideOrShowAddLink.bind(this))
-    $(this.element).off('cocoon:after-remove', this.checkToHideOrShowAddLink.bind(this))
+    $(this.element).off('.pollOptions')
   }
 
   checkToHideOrShowAddLink () {
