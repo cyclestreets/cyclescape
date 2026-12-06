@@ -4,6 +4,7 @@ export default class extends Controller {
   static targets = ['collisions', 'photos']
 
   connect () {
+    window.leafletMapInit() // the ui controller may not have built the map yet
     const layers = [
       {
         map: $("span:contains('Collisions')").prev(),
