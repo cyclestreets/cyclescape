@@ -49,9 +49,10 @@ Rails.application.routes.draw do
 
   resource :user_blocks, only: %i[create destroy]
 
-  resource :overview, as: :dashboard, controller: "dashboards" do
+  resource :overview, only: [], as: :dashboard, controller: "dashboards" do
     get :search
   end
+  get "overview", to: redirect("/threads")
   get "overview/:public_token/deadlines", to: "dashboards#deadlines", as: :deadlines_calendar
 
   issues_route
