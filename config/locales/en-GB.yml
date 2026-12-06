@@ -164,6 +164,8 @@
         your area. You could %{add_location_link}.
       no_locations_guidance_html: You haven't set a location yet! If you %{add_some_locations_link},
         we will show you the nearby %{things} here.
+      add_some_locations: add a location
+      add_another_location: add another location
       location: location
       map: Map
       planning_applications_search: e.g. (07/0811/FUL)
@@ -280,6 +282,7 @@
     group_management: Group management
     membership_list_tab: Membership list
     membership_requests_tab: Membership requests
+    message_moderations_tab: Moderated messages
     update_potential_members: Potential member emails
     home_page_tab: Home page
     issues:
@@ -455,6 +458,7 @@
       send_some_feedback: send some feedback
       title: Groups directory
       group_request: Request New Group
+      no_results_found: No results found
     compact:
       already_member: You are already a member of this group
       no_location: This group doesn't have a location yet.
@@ -668,8 +672,6 @@
       osm_credit_html: Map data &copy; <a href='http://www.openstreetmap.org'> OpenStreetMap</a>
         contributors, available under the <a href='http://www.opendatacommons.org/licenses/odbl'>Open
         Database Licence</a>.
-    group_selector:
-      no_group: No Group
     search:
       search: Search for anything…
       sign_in: Sign in
@@ -1087,6 +1089,8 @@
       explanation: These messages are held for moderation.  This can be because they
         look like potential spam or that the user has not been approved.  If you approve
         then the message will be sent out and the creator approved.
+    message_threads_list_frame:
+      subscribe_to_deadlines: Subscribe to your deadlines calendar (iCal)
     message_threads_list:
       discussion_on_issue: A discussion on issue
       group_committee: Group Committee

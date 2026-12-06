@@ -25,9 +25,7 @@ class IssuesController < ApplicationController
     set_page_title @issue.title
     set_page_description @issue.description
     set_page_image @issue.photo.try(:url)
-    @threads = ThreadListDecorator.decorate_collection @issue.threads.approved.order_by_latest_message.includes(:group)
-    @unviewed_thread_ids = MessageThread.unviewed_thread_ids(user: current_user, threads: @threads)
-    @latest_activity = Message.where(thread_id: @threads.map(&:id)).latest_activities
+    prepare_thread_list @issue.threads.approved.order_by_latest_message.includes(:group)
   end
 
   def new
@@ -76,12 +74,7 @@ class IssuesController < ApplicationController
     authorize issue
     if issue.update permitted_params
       set_flash_message :success
-      respond_to do |format|
-        format.html { redirect_to action: :show }
-        format.turbo_stream do
-          render turbo_stream: turbo_stream.replace(issue, partial: "shared/tags/widget_content", locals: { resource: issue })
-        end
-      end
+      redirect_to action: :show
     else
       @start_location = current_user.start_location
       render :edit
@@ -127,14 +120,14 @@ class IssuesController < ApplicationController
     authorize User, :logged_in?
 
     current_user.vote_exclusively_for(issue) unless current_user.voted_for?(issue)
-    render partial: "shared/vote_detail", locals: { resource: @issue }
+    render partial: "shared/votable", locals: { resource: @issue }
   end
 
   def vote_clear
     authorize User, :logged_in?
 
     current_user.clear_votes issue
-    render partial: "shared/vote_detail", locals: { resource: @issue }
+    render partial: "shared/votable", locals: { resource: @issue }
   end
 
   protected

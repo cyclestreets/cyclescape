@@ -1,0 +1,11 @@
+-# current_view: the view being shown
+-# options: [{ view:, icon:, label:, description: }, ...]
+= form_with url: request.path, method: :get, class: "ios-segmented-control adjustable-icons small",
+  data: { controller: "threads", action: "change->threads#navigate", turbo: true, turbo_frame: "threads_frame" } do
+  %span.selection{ data: { threads_target: "selection" } }
+  - options.each do |option|
+    .option{ data: bs_popover(content: option[:description]) }
+      = radio_button_tag "view", option[:view], current_view == option[:view], data: { threads_target: "option" }
+      = label_tag "view_#{option[:view]}" do
+        %span{ class: "fas #{option[:icon]}", data: { text: option[:label], threads_target: "label" } }
+          = option[:label]

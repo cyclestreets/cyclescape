@@ -49,7 +49,7 @@ class Group::MembershipsController < ApplicationController
       set_flash_message :failure
     end
 
-    redirect_to group_path(@group)
+    redirect_to @membership.user == current_user ? group_path(@group) : group_members_path
   end
 
   protected

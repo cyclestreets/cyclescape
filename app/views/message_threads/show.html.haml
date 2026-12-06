@@ -6,7 +6,7 @@
 
     %p{class: "badge"}= @thread.display_id
     - title, text = privacy_badge_title_text(thread: @thread)
-    %p{class: "badge", data: bs_popover(content: title)}
+    %p{class: "badge", data: bs_popover(content: h(title), html: true)}
       %i{class: "fas fa-fw fa-eye"}
       = text
     = bs_menu(placement: "bottom") do
@@ -30,15 +30,15 @@
     - if @issue
       %h3= link_to @issue.title, issue_path(@issue)
 .content-wrapper
-  .main-content{ data: {"initially-loaded-from" => @initially_loaded_from } }
+  .main-content
     - if @issue
       %p
         .title= @issue.description
     %hr
     %ul{class: "thread"}
       = render "load_more"
-      = turbo_frame_tag :messages do
-        = render collection: @messages, partial: "messages/message", locals: { thread: @thread }, cached: true
+      #messages
+        = render collection: @messages, partial: "messages/message", locals: { thread: @thread }
     - if @thread.closed
       - closed_by = policy(@thread.closed_by.last).view_profile? ? link_to_profile(@thread.closed_by.last) : @thread.closed_by.last.display_name_or_anon
       = t '.closed_html', by: closed_by, at: time_ago_in_words(@thread.message_thread_closes.last.created_at)
@@ -61,15 +61,15 @@
       = render "shared/tags/widget", resource: @thread
     = render "subscribers_panel", group: @thread.group, subscribers: @subscribers
     .widget
-      = render "subscribe_button", thread: @thread, show_subscribed: true
+      = render "subscribe_button", thread: @thread
     - if @issue
       .widget
         .title
           %i{class: "fas fa-fw fa-share-square"}
           Share
         .widget-content.centered
-          = tweet_button text: @thread.title, link: thread_url(@issue)
-          = facebook_like thread_url(@issue)
+          = tweet_button text: @thread.title, link: thread_url(@thread)
+          = facebook_like thread_url(@thread)
 
 
     = render "library_panel", items: @library_items, thread_tags: @thread.tags

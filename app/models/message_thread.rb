@@ -78,15 +78,15 @@ class MessageThread < ApplicationRecord
     joins(:messages)
       .merge(Message.approved.where(created_at: (2.months.ago..)))
       .group(:id)
-      .order(Arel.sql("COUNT(messages.id) DESC"))
+      .order(Arel.sql("COUNT(messages.id) DESC, MAX(messages.created_at) DESC"))
   }
 
   default_scope { where(deleted_at: nil) }
 
   before_validation :set_public_token, on: :create
   after_create      :add_subscribers
-  after_commit      :add_auto_subscribers
   after_commit      :approve_related
+  after_commit      :add_auto_subscribers
 
   validates :title, :created_by, presence: true
   validates :privacy, inclusion: { in: ALL_ALLOWED_PRIVACY }

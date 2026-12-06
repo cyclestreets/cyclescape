@@ -192,6 +192,7 @@ const Cls = (window.LeafletMap = class LeafletMap {
           const feature = json.features[0]
           this.popUpID = feature.properties.id
           this.map.fitBounds(L.geoJson(feature).getBounds())
+          window.LeafletMap.updateCyclestreetsPhotoForm(e.target, feature)
         })
     })
 

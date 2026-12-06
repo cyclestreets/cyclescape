@@ -794,9 +794,6 @@ es-MX:
       osm_credit_html: Map data &copy; <a href='http://www.openstreetmap.org'> OpenStreetMap</a>
         contributors, available under the <a href='http://www.opendatacommons.org/licenses/odbl'>Open
         Database Licence</a>.
-    group_selector:
-      group_selector: Group
-      no_group: No Group
     search:
       search: Search
       search_button: Go
@@ -1140,10 +1137,10 @@ es-MX:
         application_reference: Application reference
         title: New issue from Planning application
         title_prefix: Planning application
-  photo:
-    too_large: The image you uploaded is too large - it must be less than 3MB
-    wrong_format: The file you uplodaed must be an image (jpg, jpeg, png, or gif)
   shared:
+    photo:
+      too_large: The image you uploaded is too large - it must be less than 6MB
+      wrong_format: The file you uplodaed must be an image (jpg, jpeg, png, or gif)
     actions:
       resolve_action: 'Resolve outstanding actions:'
     resolves_actions:

@@ -9,19 +9,21 @@
           = link_to_profile(thread.group, target: "_top")
       - if policy(thread).show? && thread.issue
         = t ".discussion_on_issue"
-        = link_to thread.issue.title, issue_path(thread.issue)
-      %div
-        %p{class: "italic created-by-details"}
-          - latest_activity = @latest_activity.find { |m| m.thread_id == thread.id } || thread
-          - if policy(thread).show? && policy(latest_activity.created_by.profile).show?
-            = link_to_profile(latest_activity.created_by, target: "_top")
-          - else
-            = latest_activity.created_by.display_name_or_anon
-          = t ".posted_at"
-          = time_tag_with_title(latest_activity.updated_at)
-      %ul{class: "tags"}
-        - thread.tags.each do |tag|
-          %li{class: "tag"}= link_to tag.name, tag_path(tag), target: "_top"
+        = link_to thread.issue.title, issue_path(thread.issue), target: "_top"
+      - if policy(thread).show?
+        %div
+          %p{class: "italic created-by-details"}
+            - latest_activity = @latest_activity.find { |m| m.thread_id == thread.id } || thread
+            - if policy(latest_activity.created_by.profile).show?
+              = link_to_profile(latest_activity.created_by, target: "_top")
+            - else
+              = latest_activity.created_by.display_name_or_anon
+            = t ".posted_at"
+            = time_tag_with_title(latest_activity.updated_at)
+      - if policy(thread).show?
+        %ul{class: "tags"}
+          - thread.tags.each do |tag|
+            %li{class: "tag"}= link_to tag.name, tag_path(tag), target: "_top"
     = render 'message_threads/subscribe_button', thread: thread
-    = render "message_thread/user_favourites/form", thread: thread, cached: true
+    = render "message_thread/user_favourites/form", thread: thread
     .permissions= thread_type(thread)

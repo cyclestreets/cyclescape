@@ -3,40 +3,14 @@
 class MessageThreadsController < ApplicationController
   include MessageCreator
 
+  before_action :set_threads_view, only: :index
+
   def index
     skip_authorization
-
-    @ar_threads =
-      if current_user
-        case params[:view]
-        when "all"
-          ThreadList.recent_public.page(params[:page])
-        when "favourites"
-          current_user.favourite_threads.order_by_latest_message.page(params[:page])
-        when "deadlines"
-          current_user.subscribed_threads.with_upcoming_deadlines.page(params[:page])
-        when "popular"
-          MessageThread.popular.order_by_latest_message
-        else
-          current_user.subscribed_threads.order_by_latest_message.page(params[:page])
-        end
-      else
-        ThreadList.recent_public
-      end
-    @ar_threads = @ar_threads.approved.page(params[:page])
-
-    thread_ids = @ar_threads.map(&:id)
-    if current_user
-      @user_favourites = current_user.thread_favourites.where(thread_id: thread_ids).to_a
-      @user_subscriptions = current_user.thread_subscriptions.where(thread_id: thread_ids).active.to_a
-    end
-
-    @threads = ThreadListDecorator.decorate_collection @ar_threads
-    @unviewed_thread_ids = MessageThread.unviewed_thread_ids(user: current_user, threads: @ar_threads)
-    @latest_activity = Message.where(thread_id: thread_ids).latest_activities
+    prepare_thread_list threads_scope.approved.includes(:tags, :group, :issue).page(params[:page])
 
     if turbo_frame_request?
-      render partial: "shared/message_threads_list_frame", locals: { threads: @threads }
+      render partial: "shared/message_threads_list_frame", locals: { threads: @threads, view: @view }
     else
       render :index
     end
@@ -61,12 +35,10 @@ class MessageThreadsController < ApplicationController
         messages = messages.after_date_with_n_before(after_date: last_viewed, n_before: 10) if last_viewed
 
         @messages = messages.includes(
-          *Message::COMPONENT_TYPES, :completing_action_messages, :votes, created_by: %i[profile memberships groups membership_requests]
+          *Message::COMPONENT_TYPES, :completing_action_messages, votes: { voter: :profile }, created_by: %i[profile memberships groups membership_requests]
         )
 
         @view_from = @messages.detect { |m| m.created_at >= last_viewed } || @messages.last if last_viewed
-
-        @initially_loaded_from = @messages.first&.created_at&.iso8601
 
         @library_items = Library::Item.find_by_tags_from(thread).limit(5)
 
@@ -77,13 +49,13 @@ class MessageThreadsController < ApplicationController
         messages = messages.before_date_with_n_before(before_date: initially_loaded_from, n_before: 40)
 
         @messages = messages.includes(
-          *Message::COMPONENT_TYPES, :completing_action_messages, created_by: %i[profile memberships groups membership_requests]
+          *Message::COMPONENT_TYPES, :completing_action_messages, votes: { voter: :profile }, created_by: %i[profile memberships groups membership_requests]
         ).to_a.reverse!
 
         render turbo_stream: [
           turbo_stream.prepend(
             :messages,
-            collection: @messages, partial: "messages/message", locals: { thread: @thread }, cached: true
+            collection: @messages, partial: "messages/message", locals: { thread: @thread }
           ),
           turbo_stream.replace(:load_more, partial: "message_threads/load_more")
         ]
@@ -131,6 +103,29 @@ class MessageThreadsController < ApplicationController
   end
 
   protected
+
+  def threads_scope
+    return ThreadList.recent_public unless current_user
+
+    case @view
+    when "all" then ThreadList.recent_public
+    when "favourites" then current_user.favourite_threads.order_by_latest_message
+    when "deadlines" then current_user.subscribed_threads.with_upcoming_deadlines
+    when "popular" then MessageThread.is_public.popular
+    else current_user.subscribed_threads.order_by_latest_message
+    end
+  end
+
+  # Partial rendered at the top of the threads frame, if any
+  def threads_intro_partial; end
+  helper_method :threads_intro_partial
+
+  # The last view chosen is remembered, separately for site and group thread lists
+  def set_threads_view
+    cookie = "cyclescape-#{controller_path.tr('/_', '-')}"
+    cookies[cookie] = { value: params[:view], expires: 1.week } if params[:view].present?
+    @view = params[:view].presence || cookies[cookie] || "mine"
+  end
 
   def create
     # Thread is created in issue or group message thread controller
