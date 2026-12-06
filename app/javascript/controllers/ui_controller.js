@@ -169,6 +169,7 @@ export default class extends Controller {
         if (!leaveTimeout) {
           leaveTimeout = setTimeout(() => {
             this.classList.remove('reveal')
+            leaveTimeout = null
           }, 1000)
         }
       })
@@ -176,6 +177,7 @@ export default class extends Controller {
       tool.addEventListener('mouseenter', function () {
         if (leaveTimeout) {
           clearTimeout(leaveTimeout)
+          leaveTimeout = null
         }
       })
     })
