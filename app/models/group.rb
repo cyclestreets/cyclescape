@@ -40,10 +40,13 @@ class Group < ApplicationRecord
 
     connection = Excon.new(SiteConfig.first.geocoder_url || Geocoder::GEO_URL, headers: { "Accept" => Mime[:json].to_s })
 
-    json = Rails.cache.fetch("geocoder/#{geo_name}", expires_in: 2.weeks) do
+    json = Rails.cache.fetch("geocoder/#{geo_name}", expires_in: 2.weeks, skip_nil: true) do
       rsp = connection.get(query: { q: geo_name, key: SiteConfig.first.geocoder_key || Geocoder::API_KEY })
-      JSON.parse(rsp.body)
+      parsed = JSON.parse(rsp.body)
+      parsed if parsed.is_a?(Hash) && parsed["features"]
     end
+    return none if json.blank? || json["features"].blank?
+
     bboxes = json["features"].map { |fe| BboxCoerce.call(fe["properties"]["bbox"]) }
     joins(:profile)
       .merge(GroupProfile.local.intersects(bboxes.map(&:to_geometry).inject(&:union)))
