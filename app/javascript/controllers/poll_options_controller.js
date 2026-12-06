@@ -22,7 +22,7 @@ export default class extends Controller {
       this.element.querySelectorAll('.remove_fields').forEach((link) => (link.hidden = false))
     }
 
-    if (nestedFields.length >= 4) {
+    if (nestedFields.length >= 10) {
       this.element.querySelector('.add_fields').hidden = true
     } else {
       this.element.querySelector('.add_fields').hidden = false
