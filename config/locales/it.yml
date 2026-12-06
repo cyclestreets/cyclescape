@@ -1142,10 +1142,10 @@ it:
         application_reference: Application reference
         title: New issue from Planning application
         title_prefix: Planning application
-  photo:
-    too_large: The image you uploaded is too large - it must be less than 3MB
-    wrong_format: The file you uplodaed must be an image (jpg, jpeg, png, or gif)
   shared:
+    photo:
+      too_large: The image you uploaded is too large - it must be less than 3MB
+      wrong_format: The file you uplodaed must be an image (jpg, jpeg, png, or gif)
     actions:
       resolve_action: 'Resolve outstanding actions:'
     resolves_actions:
