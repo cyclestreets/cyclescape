@@ -1156,7 +1156,7 @@ cs-CZ:
         title_prefix: Planning application
   shared:
     photo:
-      too_large: Nahraný obrázek je příliš velký - musí být menší, než 3MB
+      too_large: Nahraný obrázek je příliš velký - musí být menší, než 6MB
       wrong_format: Nahraný soubor musí být obrázek (jpg, jpeg, png, nebo gif)
     actions:
       resolve_action: 'Resolve outstanding actions:'
