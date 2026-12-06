@@ -30,7 +30,7 @@
     - if @issue
       %h3= link_to @issue.title, issue_path(@issue)
 .content-wrapper
-  .main-content{ data: {"initially-loaded-from" => @initially_loaded_from } }
+  .main-content
     - if @issue
       %p
         .title= @issue.description

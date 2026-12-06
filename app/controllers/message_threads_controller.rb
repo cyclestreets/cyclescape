@@ -40,8 +40,6 @@ class MessageThreadsController < ApplicationController
 
         @view_from = @messages.detect { |m| m.created_at >= last_viewed } || @messages.last if last_viewed
 
-        @initially_loaded_from = @messages.first&.created_at&.iso8601
-
         @library_items = Library::Item.find_by_tags_from(thread).limit(5)
 
         @subscribers = @subscribers.ordered(thread.group_id).includes(:groups)
